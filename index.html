@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ข้อสอบทหาร</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  color: white;
+  text-align: center;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: rgba(255,255,255,0.08);
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px;
+  margin: 6px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+input {
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  width: 80%;
+}
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="start" class="card">
+    <h2>📋 ข้อสอบทหาร</h2>
+    <input id="name" placeholder="ชื่อเล่น">
+    <br><br>
+    <button onclick="startQuiz()">เริ่มสอบ</button>
+  </div>
+
+  <div id="quiz" class="card hidden"></div>
+
+  <div id="result" class="card hidden"></div>
+
+</div>
+
+<script>
+const webhook = "https://discord.com/api/webhooks/1487387131482734732/-SyJfzBweYDymwSWjFjrH2fYw1xRlFV0eQ0csMzmStLxhrJN20wmR6S709uaN-jRTnBq";
+const roleID = "1485238730183938180";
+
+const questions = [
+  {q:"หลักยุทธวิธีสำคัญที่สุด", a:["พรางตัว","วิ่ง","ยิงแรง","ถอย"], correct:"พรางตัว"},
+  {q:"Mission Command คืออะไร", a:["สั่งละเอียด","ตัดสินใจเอง","ไม่สั่ง","มั่ว"], correct:"ตัดสินใจเอง"},
+  {q:"Bounding Overwatch คือ", a:["ป้องกัน","โจมตี","พัก","หนี"], correct:"ป้องกัน"},
+  {q:"ถ้าโดนยิงควรทำ", a:["หมอบ","วิ่ง","ยืน","ตะโกน"], correct:"หมอบ"},
+  {q:"ROE คือ", a:["กฎใช้อาวุธ","กฎกิน","กฎนอน","กฎเล่น"], correct:"กฎใช้อาวุธ"},
+  {q:"การใช้กำลังควรเป็น", a:["เหมาะสม","หนักสุด","เร็วสุด","มั่ว"], correct:"เหมาะสม"},
+  {q:"ลาดตระเวนคือ", a:["หาข้อมูล","ยิง","หนี","นอน"], correct:"หาข้อมูล"},
+  {q:"Safety คือ", a:["ความปลอดภัย","ความแรง","ความเร็ว","ความช้า"], correct:"ความปลอดภัย"},
+  {q:"Chain of Command คือ", a:["ลำดับบังคับบัญชา","ปืน","แผน","บ้าน"], correct:"ลำดับบังคับบัญชา"},
+  {q:"Situation Awareness คือ", a:["รู้สถานการณ์","วิ่ง","ยิง","นอน"], correct:"รู้สถานการณ์"},
+  {q:"Combined Arms คือ", a:["ร่วมกันหลายหน่วย","หน่วยเดียว","ไม่มี","แยก"], correct:"ร่วมกันหลายหน่วย"},
+  {q:"ตัดสินใจจากอะไร", a:["ข้อมูล","อารมณ์","กลัว","เร็ว"], correct:"ข้อมูล"},
+  {q:"Security คือ", a:["รักษาความปลอดภัย","โจมตี","หนี","เล่น"], correct:"รักษาความปลอดภัย"},
+  {q:"การรบต้องเน้น", a:["ความปลอดภัย","ความแรง","ความดัง","ความสวย"], correct:"ความปลอดภัย"},
+  {q:"Communication สำคัญเพราะ", a:["เข้าใจตรงกัน","สนุก","ง่าย","เร็ว"], correct:"เข้าใจตรงกัน"}
+];
+
+let current = 0;
+let score = 0;
+let userName = "";
+
+function shuffle(a){
+  return a.sort(()=>Math.random()-0.5);
+}
+
+function startQuiz(){
+  userName = document.getElementById("name").value;
+  if(!userName) return alert("กรอกชื่อ");
+
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion(){
+  let q = questions[current];
+  let answers = shuffle([...q.a]);
+
+  let html = `<h3>${q.q}</h3>`;
+  answers.forEach(ans=>{
+    html += `<button onclick="answer('${ans}')">${ans}</button><br>`;
+  });
+
+  document.getElementById("quiz").innerHTML = html;
+}
+
+function answer(ans){
+  if(ans === questions[current].correct) score++;
+  current++;
+
+  if(current < questions.length){
+    showQuestion();
+  } else {
+    finish();
+  }
+}
+
+function finish(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  let result = `
+  <h2>📊 ผลสอบ</h2>
+  <p>ชื่อ: ${userName}</p>
+  <p>คะแนน: ${score}/${questions.length}</p>
+  <p>ผล: ${score >= 10 ? "ผ่าน ✅" : "ไม่ผ่าน ❌"}</p>
+  `;
+
+  document.getElementById("result").innerHTML = result;
+
+  sendToDiscord();
+}
+
+function sendToDiscord(){
+  fetch(webhook, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      content: `<@&${roleID}> 📢 ผู้สอบ: ${userName}`,
+      embeds: [{
+        title: "📋 ผลสอบทหาร",
+        color: 5814783,
+        fields: [
+          {name:"ชื่อ", value:userName},
+          {name:"คะแนน", value:`${score}/${questions.length}`},
+          {name:"ผล", value: score >= 10 ? "ผ่าน ✅" : "ไม่ผ่าน ❌"}
+        ]
+      }]
+    })
+  });
+}
+</script>
+
+</body>
+</html>
